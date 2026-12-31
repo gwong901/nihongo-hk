@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-HK" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>日語入門道場 Nihongo HK — 港人繁體中文全方位互動學日文</title>
+  <meta name="description" content="專為香港繁體中文背景初學者設計嘅互動日語學習網站：涵蓋閱讀、書寫、聆聽、口說、五十音繁體字源、廣東話音讀橋樑、SRS 溫習與 GitHub 進度同步。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+JP:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" aria-label="主導覽列">
+      <div class="brand">
+        <div class="brand-stamp" aria-hidden="true">日</div>
+        <div>
+          <div class="brand-title">日語入門道場</div>
+          <div class="brand-sub">Nihongo HK ・ N5</div>
+        </div>
+      </div>
+
+      <nav class="nav-list">
+        <button class="nav-btn active" data-route="dashboard">
+          <span class="nav-icon">📊</span>
+          <span class="nav-label">學習總覽</span>
+        </button>
+        <button class="nav-btn" data-route="kana">
+          <span class="nav-icon">あ</span>
+          <span class="nav-label">五十音・詞彙</span>
+        </button>
+        <button class="nav-btn" data-route="reading">
+          <span class="nav-icon">📖</span>
+          <span class="nav-label">互動閱讀</span>
+        </button>
+        <button class="nav-btn" data-route="writing">
+          <span class="nav-icon">✍️</span>
+          <span class="nav-label">書寫道場</span>
+        </button>
+        <button class="nav-btn" data-route="listening">
+          <span class="nav-icon">🎧</span>
+          <span class="nav-label">聆聽實驗室</span>
+        </button>
+        <button class="nav-btn" data-route="oral">
+          <span class="nav-icon">🗣️</span>
+          <span class="nav-label">口說會話</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="hk-badge">🇭🇰 香港繁體中文專屬版</div>
+        <p class="muted tiny">支援 GitHub Pages 免費託管與離線使用</p>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <span class="stat-pill" id="header-streak-pill">🔥 0 天</span>
+          <span class="stat-pill stat-pill-xp" id="header-xp-pill">Lv.1 ・ 0 XP</span>
+        </div>
+        <div class="topbar-right">
+          <label class="speed-control" title="日語朗讀速度">
+            <span>🔊</span>
+            <select id="global-speed-select" aria-label="語速設定">
+              <option value="0.7">慢速 0.7x</option>
+              <option value="0.9" selected>初學 0.9x</option>
+              <option value="1.05">正常 1.05x</option>
+              <option value="1.2">進階 1.2x</option>
+            </select>
+          </label>
+          <button class="btn btn-outline btn-sm" id="theme-toggle-btn">🌙 夜讀模式</button>
+          <button class="btn btn-secondary btn-sm" id="open-sync-btn">☁️ GitHub 同步</button>
+        </div>
+      </header>
+
+      <main class="app-view" id="app-view" aria-live="polite"></main>
+    </div>
+  </div>
+
+  <!-- GitHub Gist Cloud Sync & JSON Backup Modal -->
+  <div class="modal-backdrop" id="sync-modal" role="dialog" aria-modal="true" aria-labelledby="sync-modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="sync-modal-title">☁️ GitHub 雲端同步與進度備份</h3>
+        <button class="btn btn-ghost btn-sm" id="close-sync-modal" aria-label="關閉">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="muted small">
+          你嘅所有學習進度已經自動儲存在本機瀏覽器。如果想喺手機同電腦之間透過 <strong>GitHub</strong> 同步，可以輸入一個只開咗 <code>gist</code> 權限嘅 GitHub Personal Access Token（Token 只會留喺你自己部機嘅 localStorage，絕唔會傳去第三方伺服器）。
+        </p>
+
+        <div class="form-group">
+          <label for="gist-token-input">GitHub Personal Access Token (<code>gist</code> scope)</label>
+          <input type="password" id="gist-token-input" class="typing-input" placeholder="ghp_xxxxxxxxxxxx" />
+        </div>
+        <div class="form-group">
+          <label for="gist-id-input">Gist ID（第一次上傳留空會自動建立私人 Gist）</label>
+          <input type="text" id="gist-id-input" class="typing-input" placeholder="留空自動建立，或貼上既有 Gist ID" />
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-primary" id="btn-gist-push">⬆️ 上傳同步到 GitHub</button>
+          <button class="btn btn-secondary" id="btn-gist-pull">⬇️ 由 GitHub 還原</button>
+        </div>
+        <p class="muted small" id="gist-sync-status" style="margin-top:10px;"></p>
+
+        <hr class="divider" />
+
+        <h4>💾 本機 JSON 檔案備份</h4>
+        <div class="btn-row" style="margin-top:8px;">
+          <button class="btn btn-outline btn-sm" id="btn-export-json">📥 匯出進度 (.json)</button>
+          <label class="btn btn-outline btn-sm file-btn">
+            📤 匯入進度 (.json)
+            <input type="file" id="input-import-json" accept="application/json" hidden />
+          </label>
+          <button class="btn btn-danger-outline btn-sm" id="btn-reset-progress">🗑 重設全部進度</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+
+  <!-- Scripts loaded in clean deterministic order (works on GitHub Pages, localhost, and file://) -->
+  <script defer src="./js/data/kana.js"></script>
+  <script defer src="./js/data/lessons.js"></script>
+  <script defer src="./js/utils/storage.js"></script>
+  <script defer src="./js/utils/speech.js"></script>
+  <script defer src="./js/modules/dashboard.js"></script>
+  <script defer src="./js/modules/kana.js"></script>
+  <script defer src="./js/modules/reading.js"></script>
+  <script defer src="./js/modules/writing.js"></script>
+  <script defer src="./js/modules/listening.js"></script>
+  <script defer src="./js/modules/oral.js"></script>
+  <script defer src="./js/app.js"></script>
+</body>
+</html>
